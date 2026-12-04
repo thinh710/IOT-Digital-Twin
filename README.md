@@ -3,36 +3,7 @@
 ESP32/Wokwi đọc DHT22 và **hai tia hồng ngoại A/B đếm người vào–ra**, điều khiển **4 đèn độc lập và 1 đầu ra quạt**. ThingsBoard trên
 AWS lưu dữ liệu, tính sức khỏe lớp học, tạo cảnh báo và gửi lệnh hai chiều.
 
-## Lấy mã nguồn từ GitHub
 
-```powershell
-git clone https://github.com/thinh710/IOT-Digital-Twin.git
-cd IOT-Digital-Twin
-Copy-Item .\firmware\secrets.example.h .\firmware\secrets.h
-```
-
-Mã nguồn ban đầu được lưu tại [duy-tu2005/classroom-digital-twin](https://github.com/duy-tu2005/classroom-digital-twin).
-
-Repo không chứa mật khẩu, token thiết bị hay khóa SSH. Điền Wi-Fi, địa chỉ
-ThingsBoard và token của thiết bị bạn được cấp vào `firmware/secrets.h` trước
-khi build/nạp ESP32. Với Wokwi dùng Wi-Fi mô phỏng; với mạch thật dùng Wi-Fi
-2.4 GHz tại nơi chạy. Không commit `secrets.h` lên Git.
-
-Nếu cài một máy chủ ThingsBoard mới, làm theo
-[hướng dẫn triển khai](docs/run-and-restore.md); `deployment/.env.example`
-là mẫu cấu hình, không phải mật khẩu của server hiện tại. File báo cáo,
-backup và ảnh tham khảo cá nhân được giữ riêng, không nằm trong repo mã nguồn.
-
-## Dashboard AWS
-
-- Server: **http://3.104.115.21** (Elastic IP, gắn cố định vào EC2 `iot_lab`).
-- Dashboard: [Classroom A302](http://3.104.115.21/dashboards/4d30d200-c6c8-11f1-b568-efad131da3da)
-- Tenant admin: `classroom@thingsboard.org`
-- Mật khẩu riêng: dòng `TB_PASSWORD` trong `deployment/.env`.
-
-IP cũ `16.178.88.226` và `54.206.35.208` không còn dùng. PostgreSQL và ThingsBoard chạy trong
-Docker trên EC2; laptop không cần chạy Docker. Firmware/Wokwi cần chạy và
-có mạng để dữ liệu cập nhật và nhận lệnh.
 
 ## Chức năng
 
