@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Góp ý lớp A302</title>
+  <style>
+    :root{font:16px/1.5 system-ui,sans-serif;color:#183b50;background:#edf3f5}
+    body{margin:0;padding:clamp(14px,4vw,32px)}
+    main{max-width:550px;margin:auto;padding:clamp(16px,4vw,30px);background:#fff;border:1px solid #cbdbe3;border-radius:18px}
+    h1{font-size:1.65rem;margin:0 0 12px}
+    fieldset{border:0;margin:0 0 18px;padding:0;min-width:0}
+    legend{font-weight:700;margin-bottom:10px}
+    .scene{position:relative;aspect-ratio:16/9;background:#e5eef2;border-radius:14px;overflow:hidden}
+    .scene img{width:100%;height:100%;object-fit:contain}
+    .pin{position:absolute;transform:translate(-50%,-50%)}
+    label{cursor:pointer}
+    label input{position:absolute;opacity:0}
+    label span{display:grid;place-items:center;min-height:44px;padding:0 12px;border:2px solid #b8ccd6;border-radius:9px;background:white;font-weight:650}
+    .pin span{min-width:42px;padding:0;border-radius:100%;box-shadow:0 2px 6px #203e5760}
+    input:checked+span{background:#075d71;color:#fff;border-color:#075d71}
+    input:focus-visible+span,button:focus-visible{outline:3px solid #bd590c;outline-offset:2px}
+    .options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+    .options span{padding:0 4px;text-align:center}
+    button{width:100%;min-height:46px;background:#075d71;color:white;border:0;border-radius:9px;font:inherit;font-weight:700;cursor:pointer}
+    button:disabled{opacity:.65}
+    #result{margin:12px 0 0;min-height:1.5em}
+    #result.error{color:#a13721}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Góp ý lớp A302</h1>
+    <form id="feedback">
+      <fieldset>
+        <legend>Chọn khu vực bạn đang ngồi</legend>
+        <div class="scene">
+          <img src="./scene.png" alt="Sơ đồ lớp A302, từ bảng đến cuối lớp">
+          {% for lane in lanes %}
+          <label class="pin" style="left:{{ lane.marker[0]*100 }}%;top:{{ lane.marker[1]*100 }}%">
+            <input type="radio" name="zone" value="{{ lane.id }}" aria-label="{{ lane.label }}" required>
+            <span>{{ lane.id }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Bạn gặp vấn đề gì?</legend>
+        <div class="options">
+          <label><input type="radio" name="issue" value="glare" required><span>Chói</span></label>
+          <label><input type="radio" name="issue" value="dark"><span>Thiếu sáng</span></label>
+          <label><input type="radio" name="issue" value="heat"><span>Nóng</span></label>
+        </div>
+      </fieldset>
+      <button type="submit">Gửi phản hồi</button>
+      <p id="result" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+  <script>
+    const form = document.querySelector('#feedback');
+    const result = document.querySelector('#result');
+    const submit = form.querySelector('button');
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const values = new FormData(form);
+      submit.disabled = true;
+      result.classList.remove('error');
+      result.textContent = 'Đang gửi…';
+      try {
+        const response = await fetch('./api/feedback', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({zone: Number(values.get('zone')), issue: values.get('issue')})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Không gửi được phản hồi.');
+        result.textContent = data.duplicate ? 'Phản hồi này đã được ghi nhận trong 15 phút qua.' : 'Đã ghi nhận phản hồi.';
+      } catch (error) {
+        result.classList.add('error');
+        result.textContent = 'Chưa gửi được. Vui lòng thử lại.';
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

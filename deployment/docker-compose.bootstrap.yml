@@ -1,0 +1,23 @@
+# Deploy classroom entities to an EXISTING ThingsBoard on the same Linux AWS host.
+name: classroom-bootstrap
+services:
+  feedback:
+    build: {context: .., dockerfile: deployment/Dockerfile.feedback}
+    restart: unless-stopped
+    ports: ["${FEEDBACK_BIND_HOST:-0.0.0.0}:${FEEDBACK_HTTP_PORT:-8081}:8081"]
+    environment:
+      FEEDBACK_PUBLIC_URL: ${FEEDBACK_PUBLIC_URL:-}
+      TB_PUBLIC_BASE_URL: ${TB_PUBLIC_BASE_URL:-}
+    volumes: [feedback-data:/data]
+  bootstrap:
+    build: {context: .., dockerfile: deployment/Dockerfile.bootstrap}
+    network_mode: host
+    user: "${HOST_UID:-0}:${HOST_GID:-0}"
+    restart: "no"
+    env_file: .env
+    environment:
+      TB_BASE_URL: http://127.0.0.1
+    volumes: [./runtime:/runtime]
+volumes:
+  feedback-data:
+

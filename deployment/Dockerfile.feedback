@@ -1,0 +1,9 @@
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 FEEDBACK_HOST=0.0.0.0 FEEDBACK_DB=/data/a302.sqlite3
+WORKDIR /app
+COPY feedback/requirements.txt /app/feedback/requirements.txt
+RUN pip install --no-cache-dir -r /app/feedback/requirements.txt
+COPY feedback/ /app/feedback/
+COPY thingsboard/widgets/lighting-layout.json /app/thingsboard/widgets/lighting-layout.json
+COPY assets/classroom-overview-v2.png /app/assets/classroom-overview-v2.png
+CMD ["python", "/app/feedback/app.py"]
